@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PUBLIC_RANKS, rankClass } from "@/lib/void/ranks";
 import { useState } from "react";
 import {
   Swords, Globe2, ShieldCheck, Ticket, FileText, Gavel, ScrollText, Megaphone, ChevronDown,
@@ -105,7 +106,10 @@ function Index() {
             <a href="#earth" className="hover:text-foreground">Survival Earth</a>
             <a href="#panel" className="hover:text-foreground">Panel</a>
           </div>
-          <DiscordButton />
+          <div className="flex items-center gap-2">
+            <Link to="/panel" className="hidden rounded-xl border border-border px-4 py-2 text-sm font-bold hover:border-primary sm:inline-flex">Panel login</Link>
+            <DiscordButton />
+          </div>
         </nav>
       </header>
 
@@ -206,6 +210,21 @@ function Index() {
                 </div>
               ))}
             </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border p-6">
+              <Link to="/panel" className="rounded-xl bg-grad px-6 py-3 font-bold text-primary-foreground transition hover:brightness-110">Open the panel</Link>
+              <Link to="/auth" className="rounded-xl border border-border px-6 py-3 font-bold hover:border-primary">Create account</Link>
+            </div>
+          </div>
+
+          <h3 className="mt-20 text-center font-display text-3xl font-black">Server ranks</h3>
+          <p className="mt-2 text-center text-muted-foreground">From T-Helper to Founder — the team that keeps VoidCraft running.</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PUBLIC_RANKS.map((r) => (
+              <div key={r.name} className={`rounded-2xl border bg-card p-5 transition hover:-translate-y-1 ${rankClass(r.color)}`}>
+                <p className="font-display text-xl font-black">{r.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{r.d}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
