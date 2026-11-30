@@ -25,11 +25,12 @@ CREATE POLICY ranks_read ON public.ranks FOR SELECT TO anon, authenticated USING
 INSERT INTO public.ranks(name,color,weight,permissions,system_key) VALUES
 ('T-Helper','mint',10,ARRAY['tickets'],'t-helper'),
 ('Helper','green',20,ARRAY['tickets'],'helper'),
-('Moderator','blue',30,ARRAY['tickets','punishments'],'moderator'),
+('Moderator','gold',30,ARRAY['tickets','punishments'],'moderator'),
 ('Admin','red',40,ARRAY['tickets','punishments','applications'],'admin'),
 ('Secretar','cyan',50,ARRAY['tickets','punishments','applications','staff'],'secretar'),
-('Manager','pink',60,ARRAY['tickets','punishments','applications','staff'],'manager'),
-('Co-Founder','gold',70,ARRAY['tickets','punishments','applications','staff'],'co-founder'),
+('Manager','blue',60,ARRAY['tickets','punishments','applications','staff'],'manager'),
+('Developer','Cyan',65,ARRAY['*'],'manager'),
+('Co-Founder','violet',70,ARRAY['*'],'co-founder'),
 ('Founder','violet',80,ARRAY['*'],'founder');
 
 CREATE TABLE public.user_roles (
