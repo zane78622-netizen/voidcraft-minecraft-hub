@@ -8,10 +8,10 @@ import { MC_NAME, skinHead } from "@/lib/void/ranks";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — VoidCraft Panel" },
-      { name: "description", content: "Sign in or create your VoidCraft account with your Minecraft username." },
-      { property: "og:title", content: "Sign in — VoidCraft Panel" },
-      { property: "og:description", content: "Access the VoidCraft community panel." },
+      { title: "Conectare — Panou VoidCraft" },
+      { name: "description", content: "Conectează-te sau creează-ți contul VoidCraft cu numele de Minecraft." },
+      { property: "og:title", content: "Conectare — Panou VoidCraft" },
+      { property: "og:description", content: "Accesează panoul comunității VoidCraft." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,7 +32,7 @@ function AuthPage() {
     e.preventDefault();
     setError("");
     if (mode === "up" && !MC_NAME.test(mc)) {
-      setError("Minecraft username must be 3–16 letters, numbers or _");
+      setError("Numele de Minecraft trebuie să aibă 3–16 litere, cifre sau _");
       return;
     }
     setBusy(true);
@@ -45,11 +45,11 @@ function AuthPage() {
         : await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (res.error) {
-      setError(res.error.message.includes("Database error") ? "That Minecraft username is already taken." : res.error.message);
+      setError(res.error.message.includes("Database error") ? "Acest nume de Minecraft este deja folosit." : res.error.message);
       return;
     }
-    if (!res.data.session) { toast.success("Account created — please sign in."); setMode("in"); return; }
-    toast.success(mode === "up" ? `Welcome to VoidCraft, ${mc}!` : "Welcome back!");
+    if (!res.data.session) { toast.success("Cont creat — te rugăm să te conectezi."); setMode("in"); return; }
+    toast.success(mode === "up" ? `Bine ai venit pe VoidCraft, ${mc}!` : "Bine ai revenit!");
     void navigate({ to: "/panel" });
   }
 
@@ -68,13 +68,13 @@ function AuthPage() {
             {(["in", "up"] as const).map((m) => (
               <button key={m} type="button" onClick={() => { setMode(m); setError(""); }}
                 className={`rounded-lg py-2 transition ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
-                {m === "in" ? "Sign in" : "Create account"}
+                {m === "in" ? "Conectare" : "Creează cont"}
               </button>
             ))}
           </div>
           {mode === "up" && (
             <div className="mb-4">
-              <label htmlFor="mc" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Minecraft username</label>
+              <label htmlFor="mc" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Nume Minecraft</label>
               <div className="flex items-center gap-3">
                 <img src={skinHead(MC_NAME.test(mc) ? mc : "Steve", 48)} alt="" className="h-12 w-12 shrink-0 rounded-lg" />
                 <input id="mc" className={input} value={mc} onChange={(e) => setMc(e.target.value.trim())} placeholder="Notch" maxLength={16} required />
@@ -86,13 +86,13 @@ function AuthPage() {
             <input id="email" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
           </div>
           <div className="mb-6">
-            <label htmlFor="password" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Password</label>
+            <label htmlFor="password" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Parolă</label>
             <input id="password" type="password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6}
               autoComplete={mode === "up" ? "new-password" : "current-password"} />
           </div>
           {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-grad py-3 font-bold text-primary-foreground transition hover:brightness-110 disabled:opacity-60">
-            {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}
+            {busy ? "Se încarcă…" : mode === "in" ? "Conectare" : "Creează cont"}
           </button>
         </form>
       </div>

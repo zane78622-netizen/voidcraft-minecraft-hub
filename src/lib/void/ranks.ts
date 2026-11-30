@@ -12,14 +12,14 @@ export const rankColor: Record<string, string> = {
 export const rankClass = (c?: string | null) => rankColor[c ?? ""] ?? "text-muted-foreground border-border bg-secondary";
 
 export const PUBLIC_RANKS = [
-  { name: "Founder", color: "violet", d: "Owns the server" },
-  { name: "Co-Founder", color: "gold", d: "Leads the network" },
-  { name: "Manager", color: "pink", d: "Runs the staff team" },
-  { name: "Secretar", color: "cyan", d: "Organizes staff & applications" },
-  { name: "Admin", color: "red", d: "Server administration" },
-  { name: "Moderator", color: "blue", d: "Keeps chat & games fair" },
-  { name: "Helper", color: "green", d: "Helps players & tickets" },
-  { name: "T-Helper", color: "mint", d: "Helper in training" },
+  { name: "Founder", color: "violet", d: "Fondatorul serverului" },
+  { name: "Co-Founder", color: "gold", d: "Conduce rețeaua" },
+  { name: "Manager", color: "pink", d: "Coordonează echipa staff" },
+  { name: "Secretar", color: "cyan", d: "Organizează staff-ul și aplicațiile" },
+  { name: "Admin", color: "red", d: "Administrarea serverului" },
+  { name: "Moderator", color: "blue", d: "Păstrează chat-ul și jocurile corecte" },
+  { name: "Helper", color: "green", d: "Ajută jucătorii și răspunde la tichete" },
+  { name: "T-Helper", color: "mint", d: "Helper în probă" },
 ];
 
 export const MC_NAME = /^[A-Za-z0-9_]{3,16}$/;

@@ -84,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "VoidCraft — BoxPvP & Survival Earth" },
-      { name: "description", content: "VoidCraft Minecraft server: BoxPvP, Survival Earth and a staff panel." },
+      { name: "description", content: "Server Minecraft VoidCraft: BoxPvP, Survival Earth și panou staff." },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "VoidCraft — BoxPvP & Survival Earth" },
-      { property: "og:description", content: "VoidCraft Minecraft server: BoxPvP, Survival Earth and a staff panel." },
+      { property: "og:description", content: "Server Minecraft VoidCraft: BoxPvP, Survival Earth și panou staff." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -114,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ro">
       <head>
         <HeadContent />
       </head>
