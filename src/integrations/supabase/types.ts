@@ -134,6 +134,10 @@ export type Database = {
         Args: { new_rank: string; target: string }
         Returns: undefined
       }
+      set_rank_color: {
+        Args: { new_color: string; target_rank: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
