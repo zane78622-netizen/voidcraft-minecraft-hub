@@ -8,7 +8,7 @@ import { Particles } from "@/components/void/Particles";
 import heroImg from "@/assets/void-world.jpg";
 
 const DISCORD = "https://discord.gg/ReBdN5bgMQ";
-const SERVER_IP = "play.voidcraft.ro";
+const SERVER_IP = "voidcraft.top";
 
 export const Route = createFileRoute("/")({
   head: () => ({
