@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# VoidCraft Minecraft Hub
+
+combine this with this https://github.com/zane78622-netizen/VoidCraft_Mc
+
+the photo it s the web site to information but add particles and information for Boxpvp And survival earth make discord button https://discord.gg/ReBdN5bgMQ and to scroll down to see the panel and make it 100x better
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b895d88b-43b8-4c22-8a6d-2c1941ebef3e).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
