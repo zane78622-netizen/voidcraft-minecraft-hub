@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PUBLIC_RANKS, rankClass } from "@/lib/void/ranks";
-import { useState } from "react";
+import { PUBLIC_RANKS, rankClass, colorVar, SITE_COLOR_DEFAULTS } from "@/lib/void/ranks";
+import { useState, type CSSProperties } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useOnline, SERVER_IP } from "@/lib/void/online";
 import {
   Swords, Globe2, ShieldCheck, Ticket, FileText, Gavel, ScrollText, Megaphone, ChevronDown,
   Box, Trophy, Coins, Mountain, Users, Map, Pickaxe, Sparkles, Copy, Check, LayoutDashboard,
@@ -11,7 +14,6 @@ import boxImg from "@/assets/mode-boxpvp.jpg";
 import earthImg from "@/assets/mode-earth.jpg";
 
 const DISCORD = "https://discord.gg/ReBdN5bgMQ";
-const SERVER_IP = "voidcraft.top";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -63,7 +65,7 @@ function CopyIp() {
 
 const modes = [
   {
-    id: "boxpvp", name: "BoxPvP", tag: "Rapid · Competitiv", img: boxImg, icon: Swords, color: "text-pvp", border: "hover:border-pvp/60",
+    id: "boxpvp", name: "BoxPvP", tag: "Rapid · Competitiv", img: boxImg, icon: Swords,
     text: "Intri în arenă, spargi cutii cu resurse, te echipezi și lupți. Fără grind lung — fiecare minut contează.",
     features: [
       { icon: Box, t: "Cutii cu resurse", d: "Spargi blocuri pe niveluri care reapar, ca să-ți faci echipament rapid." },
@@ -73,7 +75,7 @@ const modes = [
     ],
   },
   {
-    id: "earth", name: "Survival Earth", tag: "Explorează · Construiește · Cucerește", img: earthImg, icon: Globe2, color: "text-earth", border: "hover:border-earth/60",
+    id: "earth", name: "Survival Earth", tag: "Explorează · Construiește · Cucerește", img: earthImg, icon: Globe2,
     text: "Supraviețuiește pe o hartă la scară a Pământului real. Alege o țară, fondează un oraș și crește-ți națiunea.",
     features: [
       { icon: Map, t: "Harta lumii reale", d: "Continente, munți și oceane la scară Minecraft." },
@@ -86,14 +88,28 @@ const modes = [
 
 const panel = [
   { icon: Ticket, t: "Tichete", d: "Deschide un tichet și vorbește direct cu staff-ul.", n: "Suport" },
-  { icon: FileText, t: "Aplicații staff", d: "Aplică pentru Helper, Builder sau Moderator.", n: "Recrutări" },
-  { icon: Gavel, t: "Sancțiuni", d: "Istoric transparent de ban-uri și mute-uri, cu contestații.", n: "Fair play" },
-  { icon: ScrollText, t: "Regulament", d: "Reguli mereu actualizate pentru fiecare mod de joc.", n: "Oficial" },
-  { icon: Megaphone, t: "Anunțuri", d: "Update-uri, evenimente și sezoane noi, primul.", n: "Noutăți" },
-  { icon: ShieldCheck, t: "Ranguri și permisiuni", d: "Ranguri staff securizate, de la Helper la Founder.", n: "Staff" },
+  { icon: FileText, t: "Aplicații staff", d: "Aplică pentru un loc în echipă, începând cu T-Helper.", n: "Recrutări" },
+  { icon: Gavel, t: "Sancțiuni", d: "Contestă un ban sau un mute printr-un tichet de tip Contestație.", n: "Fair play" },
+  { icon: ScrollText, t: "Regulament", d: "Regulile serverului, valabile pe BoxPvP și Survival Earth.", n: "Oficial" },
+  { icon: Megaphone, t: "Anunțuri", d: "Află primul despre update-uri, evenimente și sezoane noi.", n: "Noutăți" },
+  { icon: ShieldCheck, t: "Ranguri și permisiuni", d: "Vezi echipa staff și ce poate face fiecare rang, de la T-Helper la Founder.", n: "Staff" },
 ];
 
+function useSiteColors() {
+  const { data } = useQuery({
+    queryKey: ["site_colors"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("site_colors").select("key,color");
+      if (error) throw error;
+      return Object.fromEntries(data.map((r) => [r.key, r.color])) as Record<string, string>;
+    },
+  });
+  return (k: string) => colorVar(data?.[k] ?? SITE_COLOR_DEFAULTS[k]);
+}
+
 function Index() {
+  const col = useSiteColors();
+  const online = useOnline();
   return (
     <div className="min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
       {/* Nav */}
@@ -129,8 +145,8 @@ function Index() {
             INTRĂ ÎN <span className="text-gradient">VOID</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Două lumi, o singură comunitate. Luptă în <b className="text-pvp">BoxPvP</b> sau construiește-ți națiunea în{" "}
-            <b className="text-earth">Survival Earth</b>.
+            Două lumi, o singură comunitate. Luptă în <b style={{ color: col("boxpvp") }}>BoxPvP</b> sau construiește-ți națiunea în{" "}
+            <b style={{ color: col("earth") }}>Survival Earth</b>.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <CopyIp />
@@ -144,9 +160,9 @@ function Index() {
 
       {/* Stats */}
       <section className="relative z-10 mx-auto -mt-10 max-w-5xl px-5">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
-          {[["2", "Moduri de joc"], ["24/7", "Online"], ["1.20+", "Versiune"], ["Activ", "Echipă staff"]].map(([v, l]) => (
-            <div key={l} className="bg-card p-6 text-center">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-5">
+          {[[online, "Jucători online"], ["2", "Moduri de joc"], ["24/7", "Online"], ["1.20+", "Versiune"], ["Activ", "Echipă staff"]].map(([v, l]) => (
+            <div key={l} className="bg-card p-6 text-center last:col-span-2 md:last:col-span-1">
               <div className="font-display text-3xl font-black text-gradient">{v}</div>
               <div className="mt-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">{l}</div>
             </div>
@@ -160,13 +176,13 @@ function Index() {
         <h2 className="mt-3 text-center font-display text-4xl font-black sm:text-5xl">Alege-ți lumea</h2>
         <div className="mt-16 space-y-10">
           {modes.map((m, i) => (
-            <article key={m.id} id={m.id} className={`group scroll-mt-24 grid gap-10 rounded-3xl border border-border bg-card/60 p-8 transition md:p-12 lg:grid-cols-2 ${m.border}`}>
+            <article key={m.id} id={m.id} style={{ "--mode": col(m.id) } as CSSProperties} className="group scroll-mt-24 grid gap-10 rounded-3xl border border-border bg-card/60 p-8 transition hover:border-(--mode) md:p-12 lg:grid-cols-2">
               <div className={i % 2 ? "lg:order-2" : ""}>
                 <img src={m.img} alt={m.name} loading="lazy" width={1024} height={640} className="mb-6 aspect-[16/9] w-full rounded-2xl border border-border object-cover transition duration-500 group-hover:scale-[1.02]" />
-                <div className={`inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary animate-float ${m.color}`}>
+                <div className={`inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary animate-float text-(--mode)`}>
                   <m.icon className="h-8 w-8" />
                 </div>
-                <p className={`mt-6 text-xs font-bold uppercase tracking-[0.25em] ${m.color}`}>{m.tag}</p>
+                <p className={`mt-6 text-xs font-bold uppercase tracking-[0.25em] text-(--mode)`}>{m.tag}</p>
                 <h3 className="mt-2 font-display text-4xl font-black">{m.name}</h3>
                 <p className="mt-4 text-lg text-muted-foreground">{m.text}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
@@ -177,7 +193,7 @@ function Index() {
               <div className="grid content-start gap-4 sm:grid-cols-2">
                 {m.features.map((f) => (
                   <div key={f.t} className="rounded-2xl border border-border bg-background/60 p-5 transition hover:-translate-y-1">
-                    <f.icon className={`h-6 w-6 ${m.color}`} />
+                    <f.icon className={`h-6 w-6 text-(--mode)`} />
                     <h4 className="mt-3 font-bold">{f.t}</h4>
                     <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
                   </div>

@@ -20,6 +20,7 @@ export type Database = {
           id: string
           minecraft_username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -41,6 +42,7 @@ export type Database = {
           system_key: string | null
           weight: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           id?: string
@@ -59,6 +61,22 @@ export type Database = {
         }
         Relationships: []
       }
+      site_colors: {
+        Row: {
+          color: string
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          color: string
+          key: string
+        }
+        Update: {
+          color?: string
+          key?: string
+        }
+        Relationships: []
+      }
       tickets: {
         Row: {
           body: string
@@ -69,6 +87,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           category?: string
@@ -103,6 +122,7 @@ export type Database = {
           rank_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           rank_id: string
@@ -136,6 +156,10 @@ export type Database = {
       }
       set_rank_color: {
         Args: { new_color: string; target_rank: string }
+        Returns: undefined
+      }
+      set_site_color: {
+        Args: { new_color: string; target_key: string }
         Returns: undefined
       }
     }

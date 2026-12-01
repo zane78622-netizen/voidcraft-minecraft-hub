@@ -14,9 +14,11 @@ export const rankClass = (c?: string | null) => rankColor[c ?? ""] ?? "text-mute
 export const PUBLIC_RANKS = [
   { name: "Founder", color: "violet", d: "Fondatorul serverului" },
   { name: "Co-Founder", color: "gold", d: "Conduce rețeaua" },
+  { name: "Developer", color: "cyan", d: "Dezvoltă pluginurile și site-ul" },
+  { name: "T-Manager", color: "pink", d: "Manager în probă" },
   { name: "Manager", color: "pink", d: "Coordonează echipa staff" },
-  { name: "Secretar", color: "cyan", d: "Organizează staff-ul și aplicațiile" },
-  { name: "Admin", color: "red", d: "Administrarea serverului" },
+  { name: "Secretar", color: "cyan", d: "Gestionează aplicațiile și documentele staff" },
+  { name: "Admin", color: "red", d: "Aplică sancțiuni și administrează serverul" },
   { name: "Moderator", color: "blue", d: "Păstrează chat-ul și jocurile corecte" },
   { name: "Helper", color: "green", d: "Ajută jucătorii și răspunde la tichete" },
   { name: "T-Helper", color: "mint", d: "Helper în probă" },
@@ -24,3 +26,9 @@ export const PUBLIC_RANKS = [
 
 export const MC_NAME = /^[A-Za-z0-9_]{3,16}$/;
 export const skinHead = (name: string, size = 64) => `https://mc-heads.net/avatar/${encodeURIComponent(name)}/${size}`;
+
+export const COLOR_NAMES = ["violet", "gold", "pink", "cyan", "red", "blue", "green", "mint"] as const;
+export const colorLabel: Record<string, string> = { violet: "Mov", gold: "Auriu", pink: "Roz", cyan: "Turcoaz", red: "Roșu", blue: "Albastru", green: "Verde", mint: "Mentă" };
+/** CSS color for a palette name, used for section colors chosen in the panel. */
+export const colorVar = (c?: string | null) => `var(--rank-${COLOR_NAMES.includes((c ?? "") as never) ? c : "violet"})`;
+export const SITE_COLOR_DEFAULTS: Record<string, string> = { boxpvp: "pink", earth: "violet" };

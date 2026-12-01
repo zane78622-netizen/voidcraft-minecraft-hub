@@ -2,9 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, ShieldCheck, Users, Ticket, Crown, LogOut, Search, Plus, Home } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, Users, Ticket, Crown, LogOut, Search, Plus, Home, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { rankClass, skinHead } from "@/lib/void/ranks";
+import { rankClass, skinHead, COLOR_NAMES, colorLabel, colorVar, SITE_COLOR_DEFAULTS } from "@/lib/void/ranks";
+import { useOnline } from "@/lib/void/online";
+import { passwordChangeError } from "@/lib/void/password";
 import { Particles } from "@/components/void/Particles";
 import bannerImg from "@/assets/panel-void-islands.jpg";
 import boxImg from "@/assets/mode-boxpvp.jpg";
@@ -31,15 +33,17 @@ type TicketRow = { id: string; owner_id: string; category: string; title: string
 const panelQuery = (userId: string) => ({
   queryKey: ["panel", userId],
   queryFn: async () => {
-    const [ranks, profiles, roles, tickets] = await Promise.all([
+    const [ranks, profiles, roles, tickets, colors] = await Promise.all([
       supabase.from("ranks").select("*").order("weight", { ascending: false }),
       supabase.from("profiles").select("*").order("created_at"),
       supabase.from("user_roles").select("*"),
       supabase.from("tickets").select("*").order("created_at", { ascending: false }),
+      supabase.from("site_colors").select("key,color"),
     ]);
-    const err = ranks.error ?? profiles.error ?? roles.error ?? tickets.error;
+    const err = ranks.error ?? profiles.error ?? roles.error ?? tickets.error ?? colors.error;
     if (err) throw err;
-    return { ranks: ranks.data as Rank[], profiles: profiles.data as Profile[], roles: roles.data ?? [], tickets: tickets.data as TicketRow[] };
+    const siteColors: Record<string, string> = { ...SITE_COLOR_DEFAULTS, ...Object.fromEntries((colors.data ?? []).map((c) => [c.key, c.color])) };
+    return { ranks: ranks.data as Rank[], profiles: profiles.data as Profile[], roles: roles.data ?? [], tickets: tickets.data as TicketRow[], siteColors };
   },
 });
 
@@ -57,6 +61,7 @@ const tabs = [
   { id: "members", label: "Membri", icon: Users },
   { id: "ranks", label: "Ranguri", icon: Crown },
   { id: "tickets", label: "Tichete", icon: Ticket },
+  { id: "settings", label: "Setări", icon: Settings },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
 
@@ -123,8 +128,9 @@ function Panel() {
             {tab === "overview" && <Overview me={me} rank={myRank} data={data} rankOf={rankOf} />}
             {tab === "staff" && <StaffList data={data} rankOf={rankOf} />}
             {tab === "members" && <Members data={data} rankOf={rankOf} myRank={myRank} canManage={can("staff")} userId={userId} />}
-            {tab === "ranks" && <Ranks ranks={data.ranks} roles={data.roles} />}
+            {tab === "ranks" && <Ranks ranks={data.ranks} roles={data.roles} isFounder={can("*")} />}
             {tab === "tickets" && <Tickets tickets={data.tickets} profiles={data.profiles} userId={userId} isStaff={can("tickets")} />}
+            {tab === "settings" && <SettingsTab siteColors={data.siteColors} isFounder={can("*")} />}
             <button onClick={() => void signOut()} className="mt-10 flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive lg:hidden"><LogOut className="h-4 w-4" /> Deconectare</button>
           </>
         )}
@@ -143,6 +149,7 @@ function Title({ t, s }: { t: string; s: string }) {
 function Overview({ me, rank, data, rankOf }: { me: Profile; rank: Rank | undefined; data: Data; rankOf: RankOf }) {
   const staff = data.profiles.filter((p) => rankOf(p.id));
   const open = data.tickets.filter((t) => t.status !== "Closed").length;
+  const online = useOnline();
   return (
     <>
       <div className="relative mb-8 overflow-hidden rounded-3xl border border-border bg-card p-8 glow">
@@ -157,8 +164,8 @@ function Overview({ me, rank, data, rankOf }: { me: Profile; rank: Rank | undefi
           </div>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[["Membri", data.profiles.length], ["Staff", staff.length], ["Ranguri", data.ranks.length], ["Tichete deschise", open]].map(([l, v]) => (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {[["Jucători online", online], ["Membri", data.profiles.length], ["Staff", staff.length], ["Ranguri", data.ranks.length], ["Tichete deschise", open]].map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-border bg-card/80 p-5 backdrop-blur transition hover:-translate-y-1 hover:border-primary/60 hover:glow">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{l}</p>
             <p className="mt-2 font-display text-3xl font-black text-gradient">{v}</p>
@@ -166,12 +173,12 @@ function Overview({ me, rank, data, rankOf }: { me: Profile; rank: Rank | undefi
         ))}
       </div>
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {[{ img: boxImg, n: "BoxPvP", d: "Luptă, urcă în clasament și câștigă premii.", c: "text-pvp" }, { img: earthImg, n: "Survival Earth", d: "Fondează un oraș și crește-ți națiunea.", c: "text-earth" }].map((m) => (
+        {[{ img: boxImg, n: "BoxPvP", d: "Luptă, urcă în clasament și câștigă premii.", c: data.siteColors["boxpvp"] }, { img: earthImg, n: "Survival Earth", d: "Fondează un oraș și crește-ți națiunea.", c: data.siteColors["earth"] }].map((m) => (
           <div key={m.n} className="group relative h-56 overflow-hidden rounded-3xl border border-border">
             <img src={m.img} alt={m.n} loading="lazy" width={1024} height={640} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
             <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
             <div className="absolute bottom-0 p-6">
-              <p className={`font-display text-2xl font-black ${m.c}`}>{m.n}</p>
+              <p className="font-display text-2xl font-black" style={{ color: colorVar(m.c) }}>{m.n}</p>
               <p className="text-sm text-muted-foreground">{m.d}</p>
               <p className="mt-2 font-mono text-xs">voidcraft.top</p>
             </div>
@@ -249,7 +256,25 @@ function Members({ data, rankOf, myRank, canManage, userId }: { data: Data; rank
   );
 }
 
-function Ranks({ ranks, roles }: { ranks: Rank[]; roles: Data["roles"] }) {
+function ColorSelect({ label, value, onChange, disabled }: { label: string; value: string; onChange: (c: string) => void; disabled?: boolean }) {
+  return (
+    <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}
+      className="rounded-lg border border-input bg-background px-2 py-1 text-xs">
+      {COLOR_NAMES.map((c) => <option key={c} value={c}>{colorLabel[c]}</option>)}
+    </select>
+  );
+}
+
+function Ranks({ ranks, roles, isFounder }: { ranks: Rank[]; roles: Data["roles"]; isFounder: boolean }) {
+  const qc = useQueryClient();
+  const setColor = useMutation({
+    mutationFn: async ({ id, color }: { id: string; color: string }) => {
+      const { error } = await supabase.rpc("set_rank_color", { target_rank: id, new_color: color });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Culoare actualizată"); void qc.invalidateQueries({ queryKey: ["panel"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
   return (
     <>
       <Title t="Ranguri și permisiuni" s="Responsabilități clare. Acces securizat." />
@@ -257,6 +282,7 @@ function Ranks({ ranks, roles }: { ranks: Rank[]; roles: Data["roles"] }) {
         {ranks.map((r) => (
           <div key={r.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-center justify-between"><RankBadge rank={r} /><span className="text-xs text-muted-foreground">{roles.filter((x) => x.rank_id === r.id).length} membri</span></div>
+            {isFounder && <div className="mt-3"><ColorSelect label={`Culoare pentru ${r.name}`} value={r.color} disabled={setColor.isPending} onChange={(c) => setColor.mutate({ id: r.id, color: c })} /></div>}
             <div className="mt-4 flex flex-wrap gap-1.5">
               {r.permissions.map((p) => <span key={p} className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{p === "*" ? "Toate permisiunile" : (permLabel[p] ?? p)}</span>)}
             </div>
@@ -330,6 +356,60 @@ function Tickets({ tickets, profiles, userId, isStaff }: { tickets: TicketRow[];
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function SettingsTab({ siteColors, isFounder }: { siteColors: Record<string, string>; isFounder: boolean }) {
+  const qc = useQueryClient();
+  const [pw, setPw] = useState({ old: "", next: "", confirm: "" });
+  const changePw = useMutation({
+    mutationFn: async () => {
+      const msg = passwordChangeError(pw.old, pw.next, pw.confirm);
+      if (msg) throw new Error(msg);
+      const { data: u } = await supabase.auth.getUser();
+      const email = u.user?.email;
+      if (!email) throw new Error("Sesiune expirată. Autentifică-te din nou.");
+      const { error: bad } = await supabase.auth.signInWithPassword({ email, password: pw.old });
+      if (bad) throw new Error("Parola veche este greșită.");
+      const { error } = await supabase.auth.updateUser({ password: pw.next });
+      if (error) throw new Error("Parola nu a putut fi schimbată. Încearcă altă parolă.");
+    },
+    onSuccess: () => { toast.success("Parola a fost schimbată"); setPw({ old: "", next: "", confirm: "" }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const setSite = useMutation({
+    mutationFn: async ({ key, color }: { key: string; color: string }) => {
+      const { error } = await supabase.rpc("set_site_color", { target_key: key, new_color: color });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Culoarea secțiunii a fost actualizată pe site"); void qc.invalidateQueries({ queryKey: ["panel"] }); void qc.invalidateQueries({ queryKey: ["site_colors"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const field = "w-full rounded-xl border border-input bg-background px-3 py-2 text-sm";
+  return (
+    <>
+      <Title t="Setări" s="Contul tău și aspectul site-ului." />
+      <form onSubmit={(e: FormEvent) => { e.preventDefault(); changePw.mutate(); }} className="grid max-w-md gap-3 rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-bold">Schimbă parola</h2>
+        <input type="password" aria-label="Parola veche" placeholder="Parola veche" required autoComplete="current-password" className={field} value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} />
+        <input type="password" aria-label="Parola nouă" placeholder="Parola nouă (minim 8 caractere)" required minLength={8} autoComplete="new-password" className={field} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+        <input type="password" aria-label="Confirmă parola nouă" placeholder="Confirmă parola nouă" required autoComplete="new-password" className={field} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+        {pw.confirm && pw.next !== pw.confirm && <p className="text-xs text-destructive">Cele două parole noi nu sunt identice.</p>}
+        <button disabled={changePw.isPending} className="justify-self-start rounded-xl bg-grad px-5 py-2 text-sm font-bold text-primary-foreground">Salvează parola</button>
+      </form>
+      {isFounder && (
+        <div className="mt-6 grid max-w-md gap-3 rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-bold">Culorile secțiunilor</h2>
+          <p className="text-sm text-muted-foreground">Se schimbă imediat pe pagina principală și în panou.</p>
+          {([["boxpvp", "BoxPvP"], ["earth", "Survival Earth"]] as const).map(([k, n]) => (
+            <div key={k} className="flex items-center justify-between gap-3">
+              <span className="font-semibold" style={{ color: colorVar(siteColors[k]) }}>{n}</span>
+              <ColorSelect label={`Culoare pentru ${n}`} value={siteColors[k] ?? "violet"} disabled={setSite.isPending} onChange={(c) => setSite.mutate({ key: k, color: c })} />
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }
